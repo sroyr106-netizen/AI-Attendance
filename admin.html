@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Dashboard - AI Attendance System">
+    <title>Admin Dashboard | AI Attendance System</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="chatbot.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Admin Specific Styles */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 80px;
+            /* Navbar height */
+        }
+
+        /* Sidebar */
+        .dashboard-sidebar {
+            width: 280px;
+            background: rgba(10, 10, 31, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(0, 212, 255, 0.2);
+            position: fixed;
+            top: 80px;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            z-index: 900;
+            transition: transform var(--transition-normal);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 1.5rem 0;
+        }
+
+        .menu-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-family: var(--font-secondary);
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            border-left: 3px solid transparent;
+        }
+
+        .menu-link:hover,
+        .menu-link.active {
+            background: rgba(0, 212, 255, 0.1);
+            color: #ffffff;
+            border-left-color: var(--neon-blue);
+            box-shadow: inset 10px 0 20px rgba(0, 212, 255, 0.05);
+        }
+
+        .menu-link.active .menu-icon {
+            color: var(--neon-blue);
+            filter: drop-shadow(0 0 5px var(--neon-blue));
+        }
+
+        .menu-icon {
+            font-size: 1.2rem;
+            color: var(--neon-cyan);
+            width: 25px;
+            text-align: center;
+            transition: all var(--transition-fast);
+        }
+
+        /* Main Content */
+        .dashboard-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        /* Modules */
+        .module-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .module-section.active {
+            display: block;
+        }
+
+        .module-header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+        }
+
+        .module-title {
+            font-size: 2rem;
+            color: var(--neon-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .module-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card-modern {
+            background: var(--bg-glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .stat-card-modern:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-blue);
+            box-shadow: var(--glow-blue);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-family: var(--font-primary);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .stat-label-modern {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-icon-modern {
+            font-size: 2.5rem;
+            color: var(--neon-purple);
+            opacity: 0.8;
+            filter: drop-shadow(0 0 10px rgba(188, 19, 254, 0.4));
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .chart-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1.5rem;
+            font-family: var(--font-primary);
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-field {
+            margin-bottom: 1rem;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            color: #ffffff;
+            font-family: var(--font-secondary);
+            transition: all var(--transition-fast);
+        }
+
+        .field-input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+            outline: none;
+        }
+
+        /* Face Scan Preview */
+        .face-scan-preview {
+            width: 100%;
+            max-width: 500px;
+            height: 350px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px dashed rgba(0, 212, 255, 0.3);
+            border-radius: var(--radius-lg);
+            margin: 2rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .face-scan-preview.scanning {
+            border-style: solid;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .scan-placeholder {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .scan-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .scanning-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+            animation: scanMove 2s linear infinite;
+            display: none;
+        }
+
+        .face-scan-preview.scanning .scanning-line {
+            display: block;
+        }
+
+        @keyframes scanMove {
+            0% {
+                top: 0;
+            }
+
+            100% {
+                top: 100%;
+            }
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: var(--radius-md);
+            color: #ffffff;
+            font-family: var(--font-primary);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all var(--transition-normal);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--glow-multi);
+        }
+
+        .action-btn.secondary {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            box-shadow: inset 0 0 10px rgba(0, 212, 255, 0.1);
+        }
+
+        .action-btn.secondary:hover {
+            background: rgba(0, 212, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            background: var(--bg-glass);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .modern-table th {
+            text-align: left;
+            padding: 1.2rem;
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--neon-cyan);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .modern-table td {
+            padding: 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .modern-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .table-btn {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: #fff;
+        }
+
+        .table-btn.edit {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--neon-blue);
+        }
+
+        .table-btn.delete {
+            background: rgba(255, 0, 85, 0.2);
+            color: var(--neon-pink);
+        }
+
+        .table-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Mobile Sidebar Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--neon-cyan);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Sidebar Overlay */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 899;
+            display: none;
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .dashboard-sidebar.active {
+                transform: translateX(0);
+            }
+
+            .dashboard-main {
+                margin-left: 0;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Logout Button Visibility */
+        @media (max-width: 1024px) {
+            #mobileLogout {
+                display: block !important;
+            }
+        }
+
+        /* Custom Radio Buttons for Attendance */
+        .toggle-container input[type="radio"] {
+            display: none;
+        }
+
+        .toggle-container label {
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .toggle-container input[type="radio"]:checked+span {
+            font-weight: bold;
+        }
+
+        /* Present State */
+        .toggle-container label:has(input[value="Present"]:checked) {
+            background: rgba(0, 255, 157, 0.15);
+            border-color: var(--neon-teal);
+            box-shadow: 0 0 10px rgba(0, 255, 157, 0.2);
+        }
+
+        /* Absent State */
+        .toggle-container label:has(input[value="Absent"]:checked) {
+            background: rgba(255, 0, 85, 0.15);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="navbar-logo">
+                <span>ADMIN PANEL</span>
+            </div>
+        </div>
+        <ul class="navbar-menu">
+            <li><a href="index.html" class="navbar-link"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="#" onclick="openSettings()" class="navbar-link"><i class="fas fa-cog"></i> Settings</a></li>
+            <li><a href="#" onclick="logout()" class="navbar-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+        <!-- Mobile Logout Icon (Visible on small screens) -->
+        <a href="#" onclick="logout()" class="navbar-link" style="display: none; color: var(--neon-pink);"
+            id="mobileLogout">
+            <i class="fas fa-sign-out-alt" style="font-size: 1.2rem;"></i>
+        </a>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="dashboard-sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a href="#" class="menu-link active" onclick="showModule('dashboard')">
+                        <i class="fas fa-th-large menu-icon"></i> Dashboard
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" class="menu-link" onclick="showModule('mark-attendance')">
+                        <i class="fas fa-calendar-check menu-icon"></i> Mark Attendance
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" class="menu-link" onclick="showModule('register')">
+                        <i class="fas fa-user-plus menu-icon"></i> Register Student
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" class="menu-link" onclick="showModule('students')">
+                        <i class="fas fa-users menu-icon"></i> Manage Students
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" class="menu-link" onclick="showModule('subjects')">
+                        <i class="fas fa-book menu-icon"></i> Manage Subjects
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" class="menu-link" onclick="showModule('facescan')">
+                        <i class="fas fa-camera menu-icon"></i> Face Scan
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" class="menu-link" onclick="showModule('records')">
+                        <i class="fas fa-clipboard-list menu-icon"></i> View Records
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="dashboard-main">
+            <!-- DASHBOARD MODULE -->
+            <section id="dashboard" class="module-section active">
+                <div class="dashboard">
+                    <header class="module-header">
+                        <h1 class="module-title">DASHBOARD OVERVIEW</h1>
+                        <p class="module-subtitle">Real-time statistics and analytics</p>
+                    </header>
+
+                    <!-- STAT CARDS -->
+                    <section class="stats-cards">
+                        <div class="stat-card stat-1">
+                            <div class="stat-header">
+                                <span>Total Students</span>
+                                <span class="stat-pill"><i class="fas fa-users"></i></span>
+                            </div>
+                            <div class="stat-body">
+                                <h2>0</h2>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-2">
+                            <div class="stat-header">
+                                <span>Total Classes</span>
+                                <span class="stat-pill"><i class="fas fa-book"></i></span>
+                            </div>
+                            <div class="stat-body">
+                                <h2>0</h2>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-3">
+                            <div class="stat-header">
+                                <span>Today's Attendance</span>
+                                <span class="stat-pill">Present</span>
+                            </div>
+                            <div class="stat-body">
+                                <h2>0%</h2>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-4">
+                            <div class="stat-header">
+                                <span>Avg. Attendance</span>
+                                <span class="stat-pill">Overall</span>
+                            </div>
+                            <div class="stat-body">
+                                <h2>0%</h2>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- MIDDLE ROW -->
+                    <section class="middle-row">
+                        <!-- ATTENDANCE DISTRIBUTION -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Attendance Distribution</h3>
+                            </div>
+                            <div class="card-body revenue-card">
+                                <div class="revenue-chart">
+                                    <canvas id="revenueDonut"></canvas>
+                                    <div class="revenue-center">
+                                        <span class="rev-label">Present</span>
+                                        <span class="rev-percent">0%</span>
+                                    </div>
+                                </div>
+                                <div class="revenue-details">
+                                    <p>Today's Status</p>
+                                    <p class="rev-value" id="presentCount">0 Present</p>
+                                    <p class="rev-value" id="absentCount">0 Absent</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ATTENDANCE TRENDS -->
+                        <div class="card">
+                            <div class="card-header card-header-tabs">
+                                <h3>Attendance Trends</h3>
+                                <div class="tabs">
+                                    <button class="tab-btn active">Weekly</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- BOTTOM ROW -->
+                    <section class="bottom-row">
+                        <!-- SUBJECT PERFORMANCE -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Subject Performance</h3>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="barChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- RECENT ACTIVITY -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Recent Activity</h3>
+                            </div>
+                            <div class="card-body">
+                                <table class="history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Subject</th>
+                                            <th>Status</th>
+                                            <th>Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentActivityBody">
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
+            <!-- MARK ATTENDANCE MODULE -->
+            <section id="mark-attendance" class="module-section">
+                <div class="module-header">
+                    <h1 class="module-title">MARK ATTENDANCE</h1>
+                    <p class="module-subtitle">Manually mark attendance for a whole class</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label class="field-label">Select Class</label>
+                        <select class="field-input" id="markAttendanceClass"
+                            onchange="AdminFunctions.loadClassSubjects()">
+                            <option value="">Select Class</option>
+                            <option value="IT1">IT1</option>
+                            <option value="IT2">IT2</option>
+                            <option value="CSE1">CSE1</option>
+                            <option value="CSE2">CSE2</option>
+                            <option value="CSE3">CSE.3</option>
+                            <option value="CSE4">CSE4</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Select Subject</label>
+                        <select class="field-input" id="markAttendanceSubject"
+                            onchange="AdminFunctions.loadClassStudents()">
+                            <option value="">Choose Subject</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Date</label>
+                        <input type="date" class="field-input" id="markAttendanceDate">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="modern-table" id="markAttendanceTable">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="3" style="text-align:center; padding: 2rem;">Please select Class and
+                                    Subject to load students.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="action-buttons" style="margin-top: 2rem; justify-content: flex-end;">
+                    <button class="action-btn" onclick="AdminFunctions.submitClassAttendance()"><i
+                            class="fas fa-save"></i>
+                        Save Attendance</button>
+                </div>
+            </section>
+
+            <!-- REGISTER STUDENT MODULE -->
+            <section id="register" class="module-section">
+                <div class="module-header">
+                    <h1 class="module-title">REGISTER STUDENT</h1>
+                    <p class="module-subtitle">Add a new student to the system</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label class="field-label">Student Name</label>
+                        <input type="text" class="field-input" id="studentName" placeholder="Full Name">
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Roll Number</label>
+                        <input type="text" class="field-input" id="rollNumber" placeholder="Roll No.">
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Email</label>
+                        <input type="email" class="field-input" id="email" placeholder="student@example.com">
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">College ID</label>
+                        <input type="text" class="field-input" id="collegeId" placeholder="College ID">
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Class</label>
+                        <select class="field-input" id="class">
+                           <option value="">Select Class</option>
+                            <option value="IT1">IT1</option>
+                            <option value="IT2">IT2</option>
+                            <option value="CSE1">CSE1</option>
+                            <option value="CSE2">CSE2</option>
+                            <option value="CSE3">CSE.3</option>
+                            <option value="CSE4">CSE4</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Department</label>
+                        <select class="field-input" id="department">
+                            <option value="">Select Department</option>
+                            <option value="Science">IT</option>
+                            <option value="Commerce">CSE</option>
+                            
+                        </select>
+                    </div>
+                </div>
+
+                <div class="face-scan-preview">
+                    <div class="scan-placeholder">
+                        <i class="fas fa-camera"></i>
+                        <p>Click to capture face</p>
+                        <div class="scanning-line"></div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="AdminFunctions.captureface()"><i class="fas fa-camera"></i>
+                        Capture Face</button>
+                    <button class="action-btn" onclick="AdminFunctions.registerStudent()"><i class="fas fa-save"></i>
+                        Register Student</button>
+                    <button class="action-btn secondary" onclick="AdminFunctions.resetForm()"><i
+                            class="fas fa-redo"></i>
+                        Reset</button>
+                </div>
+            </section>
+
+            <!-- MANAGE STUDENTS MODULE -->
+            <section id="students" class="module-section">
+                <div class="module-header">
+                    <h1 class="module-title">MANAGE STUDENTS</h1>
+                    <p class="module-subtitle">View and manage all registered students</p>
+                </div>
+
+                <div class="action-buttons" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <input type="text" id="searchRoll" class="field-input" placeholder="Search by Roll No"
+                        style="width: auto;">
+                    <select id="searchClass" class="field-input" style="width: auto;">
+                        <option value="">All Classes</option>
+                            <option value="IT1">IT1</option>
+                            <option value="IT2">IT2</option>
+                            <option value="CSE1">CSE1</option>
+                            <option value="CSE2">CSE2</option>
+                            <option value="CSE3">CSE.3</option>
+                            <option value="CSE4">CSE4</option>
+                    </select>
+                    <button class="action-btn" onclick="filterStudents()"><i class="fas fa-search"></i> Search</button>
+                    <button class="action-btn secondary" onclick="resetStudentFilter()"><i class="fas fa-undo"></i>
+                        Reset</button>
+                </div>
+
+                <div class="table-container" style="margin-top: 2rem;">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Class</th>
+                                <th>Email</th>
+                                <th>College ID</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- MANAGE SUBJECTS MODULE -->
+            <section id="subjects" class="module-section">
+                <div class="module-header">
+                    <h1 class="module-title">MANAGE SUBJECTS</h1>
+                    <p class="module-subtitle">Configure classes and subjects</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label class="field-label">Subject Name</label>
+                        <input type="text" class="field-input" placeholder="e.g., Mathematics">
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Subject Code</label>
+                        <input type="text" class="field-input" placeholder="e.g., MAT101">
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Class</label>
+                        <select class="field-input">
+                           <option value="">Select Class</option>
+                            <option value="IT1">IT1</option>
+                            <option value="IT2">IT2</option>
+                            <option value="CSE1">CSE1</option>
+                            <option value="CSE2">CSE2</option>
+                            <option value="CSE3">CSE.3</option>
+                            <option value="CSE4">CSE4</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn"><i class="fas fa-plus"></i> Add Subject</button>
+                </div>
+
+                <div class="table-container" style="margin-top: 2rem;">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Subject Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- FACE SCAN MODULE -->
+            <section id="facescan" class="module-section">
+                <div class="module-header">
+                    <h1 class="module-title">FACE SCAN ATTENDANCE</h1>
+                    <p class="module-subtitle">Mark attendance using AI face recognition</p>
+                </div>
+
+                <div class="form-field" style="max-width: 400px;">
+                    <label class="field-label">Select Subject</label>
+                    <select class="field-input">
+                        <option value="">Choose Subject</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+
+                <div class="face-scan-preview">
+                    <div class="scan-placeholder">
+                        <i class="fas fa-video"></i>
+                        <p>Start camera for scanning</p>
+                        <div class="scanning-line"></div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn"><i class="fas fa-camera"></i> Start Camera</button>
+                </div>
+            </section>
+
+            <!-- VIEW RECORDS MODULE -->
+            <section id="records" class="module-section">
+                <div class="module-header">
+                    <h1 class="module-title">ATTENDANCE RECORDS</h1>
+                    <p class="module-subtitle">View, filter, and export attendance data</p>
+                </div>
+
+                <div class="form-grid"
+                    style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-field">
+                        <label class="field-label">Filter by Class</label>
+                        <select class="field-input" id="recordClassFilter"
+                            onchange="AdminFunctions.refreshAttendanceTable()">
+                            <option value="">All Classes</option>
+                            <option value="IT1">IT1</option>
+                            <option value="IT2">IT2</option>
+                            <option value="CSE1">CSE1</option>
+                            <option value="CSE2">CSE2</option>
+                            <option value="CSE3">CSE.3</option>
+                            <option value="CSE4">CSE4</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label">Filter by Subject</label>
+                        <select class="field-input" id="recordSubjectFilter"
+                            onchange="AdminFunctions.refreshAttendanceTable()">
+                            <option value="">All Subjects</option>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="AdminFunctions.exportPDF()"><i class="fas fa-file-pdf"></i>
+                        Export PDF</button>
+                    <button class="action-btn" onclick="AdminFunctions.exportExcel()"><i class="fas fa-file-excel"></i>
+                        Export Excel</button>
+                    <button class="action-btn secondary" onclick="AdminFunctions.copyData()"><i class="fas fa-copy"></i>
+                        Copy Data</button>
+                </div>
+
+                <div class="table-container" style="margin-top: 2rem;">
+                    <table class="modern-table" id="attendanceTable">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Subject</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="sidebar-overlay"
+        style="z-index: 1000; display: none; align-items: center; justify-content: center;">
+        <div class="stat-card-modern"
+            style="width: 90%; max-width: 400px; background: rgba(10, 10, 31, 0.95); border: 1px solid var(--neon-blue);">
+            <div class="module-header" style="margin-bottom: 1.5rem;">
+                <h2 class="module-title" style="font-size: 1.5rem;">Admin Settings</h2>
+                <p class="module-subtitle">Update your credentials</p>
+            </div>
+
+            <div class="form-field">
+                <label class="field-label">New Username</label>
+                <input type="text" class="field-input" id="newUsername" placeholder="Enter new username">
+            </div>
+            <div class="form-field">
+                <label class="field-label">New Password</label>
+                <input type="password" class="field-input" id="newPassword" placeholder="Enter new password">
+            </div>
+
+            <div class="action-buttons" style="justify-content: flex-end; margin-top: 2rem;">
+                <button class="action-btn secondary" onclick="closeSettings()">Cancel</button>
+                <button class="action-btn" onclick="saveSettings()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- External Scripts -->
+    <script src="script.js"></script>
+    <script src="chatbot.js"></script>
+    <script src="admin.js"></script>
+</body>
+
+</html>
